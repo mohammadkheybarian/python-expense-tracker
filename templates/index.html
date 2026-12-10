@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static',filename ='style.css')}}">
+    <title>My Finance</title>
+</head>
+<body>
+    <div class = "container">
+        <header>
+            <h1>مدیریت مالی من</h1>
+            <p>خلاصه وضعیت مالی شما</p>
+        </header>
+        <section class = "summary">
+            <div class="card income">
+                <h3>مجموع درآمد</h3>
+                <h2>تومان{{"{:,.0f}".format(total_income)}}</h2>
+            </div>
+            <div class = "card expense">
+                <h3>مجموع هزینه</h3>
+                <h2>تومان{{"{:,.0f}".format(total_expense)}}</h2>
+            </div>
+            <div class = "balance">
+                <h3>موجودی نهایی</h3>
+                <h2>تومان{{"{:,.0f}".format(balance)}}</h2>
+            </div>
+        </section>
+        <section class = "transaction-form">
+            <h2>ثبت تراکش جدید</h2>
+            <form action="/add" method="post">
+                <select name="type"><option value="expense">هزینه</option>
+                        <option value="income">درآمد</option>
+                </select>
+                <input type="number" name= "amount" placeholder="مبلغ" required>
+                <input type="text" name= "category" placeholder = "دسنه بندی" required>
+                <input type="text" name= "description" placeholder = "توضیحات">
+                <button type = "submit">ثبت تراکنش</button>
+            </form>
+        </section>
+        <section class ="transactions">
+            <h2>تراکنش های اخیر</h2>
+            {% for transaction in transactions %}
+                <div class="transaction">
+                    <div>
+                        <strong>{{transaction[3]  }}</strong>
+                        <p>{{transaction[4]  }}</p>
+                    </div>
+                    <span class="{{'positive' if transaction[1] == 'income' else 'negative'}}">{{"{:,.0f}".format(transaction[2])}}تومان</span>
+                    <a href="{{url_for('delete_transaction',transaction_id=transaction[0])}}">حذف</a>
+                </div>
+            {% else %}
+                <p>هنوز تراکنشی ثبت نشده است</p>
+            {% endfor %}
+        </section>
+    </div>
+</body>
+</html>
